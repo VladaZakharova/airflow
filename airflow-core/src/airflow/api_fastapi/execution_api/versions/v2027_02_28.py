@@ -28,7 +28,11 @@ from cadwyn import (
     schema,
 )
 
-from airflow.api_fastapi.execution_api.datamodels.taskinstance import TIRunContext, TISuccessStatePayload
+from airflow.api_fastapi.execution_api.datamodels.taskinstance import (
+    DagRun,
+    TIRunContext,
+    TISuccessStatePayload,
+)
 from airflow.api_fastapi.execution_api.datamodels.variable import VariablePostBody, VariableResponse
 from airflow.api_fastapi.execution_api.datamodels.xcom import GetXcomFilterParams
 
@@ -121,3 +125,32 @@ class ResolveOmittedXComMapIndexByTaskDefinition(VersionChangeWithSideEffects):
     instructions_to_migrate_to_previous_version = (
         schema(GetXcomFilterParams).field("map_index").had(type=int, default=-1),
     )
+
+
+class AddTriggeringUserDisplayNameField(VersionChange):
+    """Add the ``triggering_user_display_name`` field to DagRun model."""
+
+    description = __doc__
+
+    instructions_to_migrate_to_previous_version = (
+        schema(DagRun).field("triggering_user_display_name").didnt_exist,
+    )
+
+    @convert_response_to_previous_version_for(TIRunContext)  # type: ignore[arg-type]
+    def remove_triggering_user_display_name_from_dag_run(response: ResponseInfo) -> None:
+        """Strip ``triggering_user_display_name`` from the nested ``dag_run`` payload for older clients."""
+        if "dag_run" in response.body and isinstance(response.body["dag_run"], dict):
+            response.body["dag_run"].pop("triggering_user_display_name", None)
+
+    @convert_response_to_previous_version_for(DagRun)  # type: ignore[arg-type]
+    def remove_triggering_user_display_name_from_dag_run_response(response: ResponseInfo) -> None:
+        """Strip ``triggering_user_display_name`` from responses returning a DagRun directly."""
+        if isinstance(response.body, dict):
+            response.body.pop("triggering_user_display_name", None)
+
+    # See AddTeamNameField in v2026_06_30: ``DagRun | None`` needs a path-based converter.
+    @convert_response_to_previous_version_for("/dag-runs/previous", ["GET"])  # type: ignore[arg-type]
+    def remove_triggering_user_display_name_from_previous_dag_run(response: ResponseInfo) -> None:
+        """Strip ``triggering_user_display_name`` from the previous-run response."""
+        if isinstance(response.body, dict):
+            response.body.pop("triggering_user_display_name", None)

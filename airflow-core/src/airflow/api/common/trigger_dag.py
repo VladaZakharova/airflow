@@ -55,6 +55,7 @@ def _trigger_dag(
     triggered_by: DagRunTriggeredByType,
     run_type: DagRunType = DagRunType.MANUAL,
     triggering_user_name: str | None = None,
+    triggering_user_display_name: str | None = None,
     run_after: datetime | None = None,
     run_id: str | None = None,
     conf: dict | str | None | ArgNotSet = NOTSET,
@@ -72,6 +73,7 @@ def _trigger_dag(
     :param triggered_by: the entity which triggers the dag_run
     :param run_type: the type of dag run (default: MANUAL)
     :param triggering_user_name: the user name who triggers the dag_run
+    :param triggering_user_display_name: the display name of that user when the dag_run is created
     :param run_after: the datetime before which dag cannot run
     :param run_id: ID of the run
     :param conf: configuration
@@ -132,6 +134,7 @@ def _trigger_dag(
         run_type=run_type,
         triggered_by=triggered_by,
         triggering_user_name=triggering_user_name,
+        triggering_user_display_name=triggering_user_display_name,
         note=note,
         state=DagRunState.QUEUED,
         partition_key=partition_key,
@@ -149,6 +152,7 @@ def trigger_dag(
     triggered_by: DagRunTriggeredByType,
     run_type: DagRunType = DagRunType.MANUAL,
     triggering_user_name: str | None = None,
+    triggering_user_display_name: str | None = None,
     run_after: datetime | None = None,
     run_id: str | None = None,
     conf: dict | str | None | ArgNotSet = NOTSET,
@@ -165,6 +169,7 @@ def trigger_dag(
     :param triggered_by: the entity which triggers the dag_run
     :param run_type: the type of dag run (default: MANUAL)
     :param triggering_user_name: the user name who triggers the dag_run
+    :param triggering_user_display_name: the display name of that user when the dag_run is created
     :param run_after: the datetime before which dag won't run
     :param run_id: ID of the dag_run
     :param conf: configuration
@@ -192,6 +197,7 @@ def trigger_dag(
         replace_microseconds=replace_microseconds,
         triggered_by=triggered_by,
         triggering_user_name=triggering_user_name,
+        triggering_user_display_name=triggering_user_display_name,
         note=note,
         partition_key=partition_key,
         session=session,

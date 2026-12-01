@@ -955,6 +955,7 @@ class TestTIRunState:
                 "run_type": "manual",
                 "conf": {},
                 "triggering_user_name": None,
+                "triggering_user_display_name": None,
                 "consumed_asset_events": [],
                 "partition_key": None,
                 "partition_date": None,

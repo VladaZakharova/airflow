@@ -21,6 +21,7 @@ from datetime import timedelta
 
 import pytest
 
+from airflow.providers.standard.operators.empty import EmptyOperator
 from airflow.sdk import task
 from airflow.utils.state import State
 
@@ -39,7 +40,7 @@ RUN_PATCH_BODY = {
 
 @pytest.fixture
 def old_ver_client(client):
-    """Execution API version immediately before ``execution_timeout`` was added."""
+    """Execution API version immediately before the ``2027-02-28`` fields were added."""
     client.headers["Airflow-API-Version"] = "2026-10-30"
     return client
 
@@ -50,6 +51,14 @@ def test_execution_timeout_schema_by_version(client, version):
     assert response.status_code == 200
     context = response.json()["components"]["schemas"]["TIRunContext"]["properties"]
     assert ("execution_timeout" in context) == (version == "2027-02-28")
+
+
+@pytest.mark.parametrize("version", ["2026-10-30", "2027-02-28"])
+def test_triggering_user_display_name_schema_by_version(client, version):
+    response = client.get(f"/execution/openapi.json?version={version}")
+    assert response.status_code == 200
+    dag_run = response.json()["components"]["schemas"]["DagRun"]["properties"]
+    assert ("triggering_user_display_name" in dag_run) == (version == "2027-02-28")
 
 
 class TestExecutionTimeoutBackwardCompat:
@@ -82,3 +91,31 @@ class TestExecutionTimeoutBackwardCompat:
         response = client.patch(f"/execution/task-instances/{stub_ti.id}/run", json=RUN_PATCH_BODY)
         assert response.status_code == 200
         assert response.json()["execution_timeout"] == 90.0
+
+
+class TestTriggeringUserDisplayNameBackwardCompat:
+    def setup_method(self):
+        clear_db_runs()
+
+    def teardown_method(self):
+        clear_db_runs()
+
+    @pytest.fixture
+    def queued_ti(self, dag_maker):
+        with dag_maker("test_triggering_user_display_name_compat_dag", serialized=True):
+            EmptyOperator(task_id="task")
+
+        (ti,) = dag_maker.create_dagrun(triggering_user_display_name="Jane Doe").get_task_instances()
+        ti.set_state(State.QUEUED)
+        dag_maker.session.flush()
+        return ti
+
+    def test_old_version_strips_triggering_user_display_name(self, old_ver_client, queued_ti):
+        response = old_ver_client.patch(f"/execution/task-instances/{queued_ti.id}/run", json=RUN_PATCH_BODY)
+        assert response.status_code == 200
+        assert "triggering_user_display_name" not in response.json()["dag_run"]
+
+    def test_head_version_includes_triggering_user_display_name(self, client, queued_ti):
+        response = client.patch(f"/execution/task-instances/{queued_ti.id}/run", json=RUN_PATCH_BODY)
+        assert response.status_code == 200
+        assert response.json()["dag_run"]["triggering_user_display_name"] == "Jane Doe"

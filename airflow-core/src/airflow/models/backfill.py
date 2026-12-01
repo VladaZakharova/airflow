@@ -197,6 +197,8 @@ class Backfill(Base):
         String(512),
         nullable=True,
     )  # The user that triggered the Backfill, if applicable
+    # Copied to every Dag run the backfill creates, see DagRun.triggering_user_display_name.
+    triggering_user_display_name: Mapped[str | None] = mapped_column(String(512), nullable=True)
 
     __table_args__ = (Index("idx_backfill_dag_id_completed_at", dag_id, completed_at),)
 
@@ -422,6 +424,7 @@ def _create_backfill_dag_run_non_partitioned(
     dag_run_conf: dict | None,
     backfill_sort_ordinal: int,
     triggering_user_name: str | None,
+    triggering_user_display_name: str | None,
     run_on_latest_version: bool,
     session: Session,
 ) -> None:
@@ -490,6 +493,7 @@ def _create_backfill_dag_run_non_partitioned(
                 run_type=DagRunType.BACKFILL_JOB,
                 triggered_by=DagRunTriggeredByType.BACKFILL,
                 triggering_user_name=triggering_user_name,
+                triggering_user_display_name=triggering_user_display_name,
                 state=DagRunState.QUEUED,
                 start_date=timezone.utcnow(),
                 backfill_id=backfill_id,
@@ -534,6 +538,7 @@ def _create_backfill_dag_run_partitioned(
     dag_run_conf: dict | None,
     backfill_sort_ordinal: int,
     triggering_user_name: str | None,
+    triggering_user_display_name: str | None,
     session: Session,
 ) -> None:
     stmt = _get_latest_dag_run_row_query(dag_id=dag.dag_id, info=info)
@@ -576,6 +581,7 @@ def _create_backfill_dag_run_partitioned(
         run_type=DagRunType.BACKFILL_JOB,
         triggered_by=DagRunTriggeredByType.BACKFILL,
         triggering_user_name=triggering_user_name,
+        triggering_user_display_name=triggering_user_display_name,
         state=DagRunState.QUEUED,
         start_date=timezone.utcnow(),
         backfill_id=backfill_id,
@@ -669,6 +675,7 @@ def _create_backfill(
     reverse: bool,
     dag_run_conf: dict | None,
     triggering_user_name: str | None,
+    triggering_user_display_name: str | None = None,
     reprocess_behavior: ReprocessBehavior | None = None,
     run_on_latest_version: bool = False,
     drain_dag: bool = False,
@@ -738,6 +745,7 @@ def _create_backfill(
             reprocess_behavior=reprocess_behavior,
             dag_model=dag,
             triggering_user_name=triggering_user_name,
+            triggering_user_display_name=triggering_user_display_name,
         )
         session.add(backfill)
         # Commit immediately so the backfill is visible to concurrent requests
@@ -809,6 +817,7 @@ def _create_runs_partitioned(
             reprocess_behavior=ReprocessBehavior(backfill.reprocess_behavior),
             backfill_sort_ordinal=backfill_sort_ordinal,
             triggering_user_name=backfill.triggering_user_name,
+            triggering_user_display_name=backfill.triggering_user_display_name,
             session=session,
         )
         log.info(
@@ -840,6 +849,7 @@ def _create_runs_non_partitioned(
             reprocess_behavior=ReprocessBehavior(backfill.reprocess_behavior),
             backfill_sort_ordinal=backfill_sort_ordinal,
             triggering_user_name=backfill.triggering_user_name,
+            triggering_user_display_name=backfill.triggering_user_display_name,
             run_on_latest_version=run_on_latest_version,
             session=session,
         )

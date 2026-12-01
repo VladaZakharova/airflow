@@ -335,6 +335,9 @@ class DagRun(Base, LoggingMixin):
         String(512),
         nullable=True,
     )  # The user that triggered the DagRun, if applicable
+    # Stored when the run is created and never re-resolved, so it stays what the user was called
+    # at that time even if the account is later renamed or removed.
+    triggering_user_display_name: Mapped[str | None] = mapped_column(String(512), nullable=True)
     conf: Mapped[dict[str, Any] | None] = mapped_column(
         JSON().with_variant(postgresql.JSONB, "postgresql"), nullable=True
     )
@@ -504,6 +507,7 @@ class DagRun(Base, LoggingMixin):
         data_interval: tuple[datetime, datetime] | None = None,
         triggered_by: DagRunTriggeredByType | None = None,
         triggering_user_name: str | None = None,
+        triggering_user_display_name: str | None = None,
         backfill_id: NonNegativeInt | None = None,
         bundle_version: str | None = None,
         partition_key: str | None = None,
@@ -543,6 +547,7 @@ class DagRun(Base, LoggingMixin):
         self.clear_number = 0
         self.triggered_by = triggered_by
         self.triggering_user_name = triggering_user_name
+        self.triggering_user_display_name = triggering_user_display_name
         self.scheduled_by_job_id = None
         self.context_carrier: dict[str, str] = new_dagrun_trace_carrier(
             task_span_detail_level=self.conf.get(TASK_SPAN_DETAIL_LEVEL_KEY, None),

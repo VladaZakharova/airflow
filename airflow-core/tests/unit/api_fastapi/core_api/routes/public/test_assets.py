@@ -3072,10 +3072,12 @@ class TestPostAssetMaterialize(TestAssets):
         "airflow.api_fastapi.auth.managers.simple.user.SimpleAuthManagerUser.get_display_name",
         return_value="Jane Doe",
     )
-    def test_materialize_records_triggering_user_display_name(self, mock_display_name, test_client):
+    def test_materialize_records_triggering_user_display_name(self, mock_display_name, test_client, session):
         response = test_client.post("/assets/1/materialize", json={})
         assert response.status_code == 200
         assert response.json()["triggering_user_name"] == "Jane Doe"
+        run = session.scalars(select(DagRun).where(DagRun.run_id == response.json()["dag_run_id"])).one()
+        assert run.triggering_user_display_name == "Jane Doe"
 
     @pytest.mark.usefixtures("configure_git_connection_for_dag_bundle")
     def test_should_respond_200(self, test_client):

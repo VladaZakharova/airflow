@@ -73,6 +73,7 @@ from airflow.api_fastapi.execution_api.versions.v2027_02_28 import (
     AddDagProcessorJobEndpoints,
     AddExecutionTimeoutToTIRunContext,
     AddExternalClearTargetField,
+    AddTriggeringUserDisplayNameField,
     MakeVariableValueNonNullable,
     ResolveOmittedXComMapIndexByTaskDefinition,
 )
@@ -87,6 +88,7 @@ bundle = VersionBundle(
         MakeVariableValueNonNullable,
         AddCallbackStateEndpoint,
         ResolveOmittedXComMapIndexByTaskDefinition,
+        AddTriggeringUserDisplayNameField,
     ),
     Version(
         "2026-10-30",

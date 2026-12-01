@@ -662,6 +662,7 @@ def materialize_asset(
             run_type=DagRunType.ASSET_MATERIALIZATION,
             triggered_by=DagRunTriggeredByType.REST_API,
             triggering_user_name=user.get_display_name(),
+            triggering_user_display_name=user.get_display_name(),
             state=DagRunState.QUEUED,
             partition_key=params["partition_key"],
             partition_date=params["partition_date"],

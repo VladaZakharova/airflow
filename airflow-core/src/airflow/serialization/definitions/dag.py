@@ -624,6 +624,7 @@ class SerializedDAG:
         run_type: DagRunType,
         triggered_by: DagRunTriggeredByType,
         triggering_user_name: str | None = None,
+        triggering_user_display_name: str | None = None,
         state: DagRunState,
         start_date: datetime.datetime | None = None,
         creating_job_id: int | None = None,
@@ -644,6 +645,7 @@ class SerializedDAG:
         :param conf: Dict containing configuration/parameters to pass to the DAG
         :param triggered_by: the entity which triggers the dag_run
         :param triggering_user_name: the user name who triggers the dag_run
+        :param triggering_user_display_name: the display name of that user when the dag_run is created
         :param start_date: the date this dag run should be evaluated
         :param creating_job_id: ID of the job creating this DagRun
         :param backfill_id: ID of the backfill run if one exists
@@ -737,6 +739,7 @@ class SerializedDAG:
             backfill_id=backfill_id,
             triggered_by=triggered_by,
             triggering_user_name=triggering_user_name,
+            triggering_user_display_name=triggering_user_display_name,
             partition_key=partition_key,
             bundle_version=bundle_version,
             partition_date=partition_date,
@@ -1470,6 +1473,7 @@ def _create_orm_dagrun(
     backfill_id: NonNegativeInt | None,
     triggered_by: DagRunTriggeredByType,
     triggering_user_name: str | None = None,
+    triggering_user_display_name: str | None = None,
     partition_key: str | None = None,
     bundle_version: str | None = None,
     partition_date: datetime.datetime | None = None,
@@ -1506,6 +1510,7 @@ def _create_orm_dagrun(
         data_interval=data_interval,
         triggered_by=triggered_by,
         triggering_user_name=triggering_user_name,
+        triggering_user_display_name=triggering_user_display_name,
         backfill_id=backfill_id,
         bundle_version=resolved_bundle_version,
         partition_key=partition_key,

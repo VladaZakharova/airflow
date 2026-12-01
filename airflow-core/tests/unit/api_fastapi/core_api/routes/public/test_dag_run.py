@@ -4336,6 +4336,7 @@ class TestTriggerDagRun:
         assert response.status_code == 200
         run = session.scalars(select(DagRun).where(DagRun.run_id == response.json()["dag_run_id"])).one()
         assert run.triggering_user_name == "Jane Doe"
+        assert run.triggering_user_display_name == "Jane Doe"
 
     @time_machine.travel("2025-10-02 12:00:00", tick=False)
     @pytest.mark.usefixtures("custom_timetable_plugin")

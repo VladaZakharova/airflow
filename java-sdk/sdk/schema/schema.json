@@ -1386,6 +1386,18 @@
           "default": null,
           "title": "Triggering User Name"
         },
+        "triggering_user_display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Triggering User Display Name"
+        },
         "consumed_asset_events": {
           "items": {
             "$ref": "#/$defs/AssetEventDagRunReference"
@@ -5240,6 +5252,18 @@
           ],
           "default": null,
           "title": "Triggering User Name"
+        },
+        "triggering_user_display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Triggering User Display Name"
         },
         "consumed_asset_events": {
           "items": {

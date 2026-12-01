@@ -36,9 +36,20 @@ from cadwyn import (
     schema,
 )
 
-from airflow.sdk.api.datamodels._generated import TIRunContext, TISuccessStatePayload, VariableResponse
+from airflow.sdk.api.datamodels._generated import (
+    DagRun,
+    TIRunContext,
+    TISuccessStatePayload,
+    VariableResponse,
+)
 from airflow.sdk.exceptions import ErrorType
-from airflow.sdk.execution_time.comms import ErrorResponse, PutVariable
+from airflow.sdk.execution_time.comms import (
+    DagRunResult,
+    ErrorResponse,
+    PreviousDagRunResult,
+    PutVariable,
+    StartupDetails,
+)
 
 
 class AddExecutionTimeoutToSupervisorTIRunContext(VersionChange):
@@ -107,3 +118,37 @@ class AddXComBackendErrorType(VersionChange):
         """Report the failure as a generic one to a runtime whose version has no type for it."""
         if response.body.get("error") == ErrorType.XCOM_BACKEND_ERROR.value:
             response.body["error"] = ErrorType.GENERIC_ERROR.value
+
+
+class AddTriggeringUserDisplayNameToSupervisorDagRun(VersionChange):
+    """
+    Add the ``triggering_user_display_name`` field to ``DagRun``.
+
+    The supervisor-schema mirror of the execution API's ``AddTriggeringUserDisplayNameField``,
+    named apart so the two migrations are not confused.
+    """
+
+    description = __doc__
+
+    instructions_to_migrate_to_previous_version = (
+        # DagRunResult inherits the field, and Cadwyn only removes a field from the class that declares it.
+        schema(DagRun).field("triggering_user_display_name").didnt_exist,
+    )
+
+    # DagRun forbids extra fields, so the field has to leave the body before the migrator re-validates
+    # it against the older class. Converters are matched on the message class, not on nested models.
+    @convert_response_to_previous_version_for(StartupDetails)  # type: ignore[arg-type]
+    def remove_triggering_user_display_name_from_startup_details(response: ResponseInfo) -> None:
+        """Strip ``triggering_user_display_name`` from the task's Dag run."""
+        response.body["ti_context"]["dag_run"].pop("triggering_user_display_name", None)
+
+    @convert_response_to_previous_version_for(DagRunResult)  # type: ignore[arg-type]
+    def remove_triggering_user_display_name_from_dag_run_result(response: ResponseInfo) -> None:
+        """Strip ``triggering_user_display_name`` from a Dag run the task reads."""
+        response.body.pop("triggering_user_display_name", None)
+
+    @convert_response_to_previous_version_for(PreviousDagRunResult)  # type: ignore[arg-type]
+    def remove_triggering_user_display_name_from_previous_dag_run(response: ResponseInfo) -> None:
+        """Strip ``triggering_user_display_name`` from the previous Dag run the task reads."""
+        if response.body.get("dag_run"):
+            response.body["dag_run"].pop("triggering_user_display_name", None)

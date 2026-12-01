@@ -130,10 +130,11 @@ def trigger_dag_run(
             },
         )
 
-    # Inherit triggering_user_name from the calling task's DagRun so chains of
+    # Inherit the triggering user from the calling task's DagRun so chains of
     # TriggerDagRunOperator preserve the original human user across child runs.
     parent_ti = session.get(TaskInstance, token.id)
     triggering_user_name = parent_ti.dag_run.triggering_user_name if parent_ti else None
+    triggering_user_display_name = parent_ti.dag_run.triggering_user_display_name if parent_ti else None
 
     try:
         trigger_dag(
@@ -145,6 +146,7 @@ def trigger_dag_run(
             run_after=payload.run_after,
             triggered_by=DagRunTriggeredByType.OPERATOR,
             triggering_user_name=triggering_user_name,
+            triggering_user_display_name=triggering_user_display_name,
             replace_microseconds=False,
             partition_key=payload.partition_key,
             note=payload.note,

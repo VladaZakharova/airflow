@@ -169,6 +169,7 @@ export type Conf = {
   [k: string]: unknown;
 } | null;
 export type TriggeringUserName = string | null;
+export type TriggeringUserDisplayName = string | null;
 export type Name7 = string;
 export type Uri4 = string;
 export type SourceTaskId1 = string | null;
@@ -320,6 +321,7 @@ export type Conf1 = {
   [k: string]: unknown;
 } | null;
 export type TriggeringUserName1 = string | null;
+export type TriggeringUserDisplayName1 = string | null;
 export type ConsumedAssetEvents1 = AssetEventDagRunReference[];
 export type PartitionKey4 = string | null;
 export type PartitionDate1 = string | null;
@@ -968,6 +970,7 @@ export interface DagRun {
   state: DagRunState;
   conf?: Conf;
   triggering_user_name?: TriggeringUserName;
+  triggering_user_display_name?: TriggeringUserDisplayName;
   consumed_asset_events: ConsumedAssetEvents;
   partition_key: PartitionKey3;
   partition_date?: PartitionDate;
@@ -1244,6 +1247,7 @@ export interface DagRunResult {
   state: DagRunState;
   conf?: Conf1;
   triggering_user_name?: TriggeringUserName1;
+  triggering_user_display_name?: TriggeringUserDisplayName1;
   consumed_asset_events: ConsumedAssetEvents1;
   partition_key: PartitionKey4;
   partition_date?: PartitionDate1;

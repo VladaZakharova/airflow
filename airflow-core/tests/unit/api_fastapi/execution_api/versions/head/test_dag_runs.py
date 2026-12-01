@@ -306,9 +306,18 @@ class TestDagRunTrigger:
             }
         }
 
-    @pytest.mark.parametrize("parent_triggering_user_name", ["alice", None])
+    @pytest.mark.parametrize(
+        ("parent_triggering_user_name", "parent_triggering_user_display_name"),
+        [("alice", "Alice Liddell"), (None, None)],
+    )
     def test_trigger_dag_run_inherits_triggering_user_name(
-        self, client, exec_app, session, dag_maker, parent_triggering_user_name
+        self,
+        client,
+        exec_app,
+        session,
+        dag_maker,
+        parent_triggering_user_name,
+        parent_triggering_user_display_name,
     ):
         """Child DAG run inherits triggering_user_name from the calling task's parent run."""
         parent_dag_id = "parent_dag_inherits"
@@ -320,7 +329,9 @@ class TestDagRunTrigger:
         with dag_maker(dag_id=parent_dag_id, session=session, serialized=True):
             EmptyOperator(task_id="trigger_task")
         parent_run = dag_maker.create_dagrun(
-            run_id=parent_run_id, triggering_user_name=parent_triggering_user_name
+            run_id=parent_run_id,
+            triggering_user_name=parent_triggering_user_name,
+            triggering_user_display_name=parent_triggering_user_display_name,
         )
         parent_ti = parent_run.task_instances[0]
 
@@ -343,6 +354,7 @@ class TestDagRunTrigger:
         assert response.status_code == 204
         child_run = session.scalars(select(DagRun).where(DagRun.run_id == child_run_id)).one()
         assert child_run.triggering_user_name == parent_triggering_user_name
+        assert child_run.triggering_user_display_name == parent_triggering_user_display_name
 
     def test_trigger_dag_run_value_error(self, client, session, dag_maker):
         """Test that error is raised when a DAG Run has ValueError."""
@@ -506,6 +518,7 @@ class TestDagRunDetail:
             "start_date": "2023-01-02T00:00:00Z",
             "state": "success",
             "triggering_user_name": None,
+            "triggering_user_display_name": None,
             "note": None,
             "team_name": None,
         }

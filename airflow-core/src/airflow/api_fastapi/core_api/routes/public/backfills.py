@@ -326,6 +326,7 @@ def create_backfill(
             reverse=backfill_request.run_backwards,
             dag_run_conf=backfill_request.dag_run_conf,
             triggering_user_name=user.get_display_name(),
+            triggering_user_display_name=user.get_display_name(),
             reprocess_behavior=backfill_request.reprocess_behavior,
             run_on_latest_version=resolved_run_on_latest,
             drain_dag=backfill_request.drain_dag,

@@ -65,11 +65,13 @@ from airflow.sdk.api.datamodels._generated import (
 )
 from airflow.sdk.exceptions import ErrorType
 from airflow.sdk.execution_time.comms import (
+    DagRunResult,
     ErrorResponse,
     GetXCom,
     GetXComCount,
     GetXComSequenceItem,
     GetXComSequenceSlice,
+    PreviousDagRunResult,
     PreviousTIResult,
     PutVariable,
     StartupDetails,
@@ -113,6 +115,43 @@ def test_previous_ti_response_coordinates_follow_supervisor_version(version):
     else:
         assert result["region_id"] == UUID(int=1)
         assert result["region_index"] == 3
+
+
+_TRIGGERED_DAG_RUN = {
+    "dag_id": "dag",
+    "run_id": "run",
+    "logical_date": None,
+    "data_interval_start": None,
+    "data_interval_end": None,
+    "run_after": datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC),
+    "start_date": None,
+    "end_date": None,
+    "run_type": DagRunType.MANUAL,
+    "state": DagRunState.RUNNING,
+    "consumed_asset_events": [],
+    "partition_key": None,
+    "triggering_user_display_name": "Jane Doe",
+}
+
+
+@pytest.mark.parametrize("version", ["2026-10-30", "2027-02-28"])
+@pytest.mark.parametrize(
+    ("message", "get_dag_run"),
+    [
+        pytest.param(DagRunResult(**_TRIGGERED_DAG_RUN), lambda body: body, id="DagRunResult"),
+        pytest.param(
+            PreviousDagRunResult(dag_run=DagRun(**_TRIGGERED_DAG_RUN)),
+            lambda body: body["dag_run"],
+            id="PreviousDagRunResult",
+        ),
+    ],
+)
+def test_dag_run_triggering_user_display_name_follows_supervisor_version(message, get_dag_run, version):
+    dag_run = get_dag_run(get_schema_version_migrator().downgrade(message, version).model_dump())
+    if version == "2027-02-28":
+        assert dag_run["triggering_user_display_name"] == "Jane Doe"
+    else:
+        assert "triggering_user_display_name" not in dag_run
 
 
 @pytest.mark.parametrize(
@@ -611,6 +650,18 @@ class TestRealBundleArgBindingsDowngrade:
             assert context["execution_timeout"] == 90.0
         else:
             assert "execution_timeout" not in context
+
+    @pytest.mark.parametrize("version", ["2026-10-30", "2027-02-28"])
+    def test_triggering_user_display_name_follows_supervisor_version(
+        self, real_migrator, startup_details, version
+    ):
+        startup_details.ti_context.dag_run.triggering_user_display_name = "Jane Doe"
+        dag_run = real_migrator.downgrade(startup_details, version).model_dump()["ti_context"]["dag_run"]
+
+        if version == "2027-02-28":
+            assert dag_run["triggering_user_display_name"] == "Jane Doe"
+        else:
+            assert "triggering_user_display_name" not in dag_run
 
     @pytest.mark.parametrize("version", ["2026-10-30", "2027-02-28"])
     def test_arg_bindings_kept_from_version_that_added_them(self, real_migrator, startup_details, version):

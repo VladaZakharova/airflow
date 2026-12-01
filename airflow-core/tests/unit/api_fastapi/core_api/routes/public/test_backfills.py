@@ -551,6 +551,11 @@ class TestCreateBackfill(TestBackfillEndpoint):
         assert response.status_code == 200
         backfill = session.scalars(select(Backfill).where(Backfill.dag_id == dag.dag_id)).one()
         assert backfill.triggering_user_name == "Jane Doe"
+        assert backfill.triggering_user_display_name == "Jane Doe"
+        display_names = session.scalars(
+            select(DagRun.triggering_user_display_name).where(DagRun.backfill_id == backfill.id).distinct()
+        ).all()
+        assert display_names == ["Jane Doe"]
 
     def test_dag_not_exist(self, session, test_client):
         session.scalars(select(DagModel)).all()
