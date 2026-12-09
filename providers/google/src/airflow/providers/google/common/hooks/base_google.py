@@ -466,9 +466,6 @@ class GoogleBaseHook(BaseHook):
                 return ClientOptions(
                     api_endpoint=api_endpoint_override, universe_domain=global_universe_domain
                 )
-            self.log.info(
-                "Ignoring api_endpoint_override because the universe domain is not Google default universe."
-            )
         if global_universe_domain:
             return ClientOptions(
                 universe_domain=global_universe_domain,
