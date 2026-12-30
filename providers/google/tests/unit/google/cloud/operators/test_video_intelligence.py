@@ -19,9 +19,11 @@ from __future__ import annotations
 
 from unittest import mock
 
+import pytest
 from google.api_core.gapic_v1.method import DEFAULT
 from google.cloud.videointelligence_v1 import AnnotateVideoResponse, Feature
 
+from airflow.exceptions import AirflowProviderDeprecationWarning
 from airflow.providers.google.cloud.operators.video_intelligence import (
     CloudVideoIntelligenceDetectVideoExplicitContentOperator,
     CloudVideoIntelligenceDetectVideoLabelsOperator,
@@ -44,12 +46,17 @@ class TestCloudVideoIntelligenceOperators:
         mocked_operation.result = mock.Mock(return_value=AnnotateVideoResponse(annotation_results=[]))
         mock_hook.return_value.annotate_video.return_value = mocked_operation
 
-        CloudVideoIntelligenceDetectVideoLabelsOperator(
-            input_uri=INPUT_URI,
-            task_id="id",
-            gcp_conn_id=GCP_CONN_ID,
-            impersonation_chain=IMPERSONATION_CHAIN,
-        ).execute(context={"task_instance": mock.Mock()})
+        with pytest.warns(
+            AirflowProviderDeprecationWarning,
+            match=r"June 30, 2027.*GenAIGenerateContentOperator",
+        ):
+            operator = CloudVideoIntelligenceDetectVideoLabelsOperator(
+                input_uri=INPUT_URI,
+                task_id="id",
+                gcp_conn_id=GCP_CONN_ID,
+                impersonation_chain=IMPERSONATION_CHAIN,
+            )
+        operator.execute(context={"task_instance": mock.Mock()})
 
         mock_hook.assert_called_once_with(
             gcp_conn_id=GCP_CONN_ID,
@@ -71,12 +78,17 @@ class TestCloudVideoIntelligenceOperators:
         mocked_operation.result = mock.Mock(return_value=AnnotateVideoResponse(annotation_results=[]))
         mock_hook.return_value.annotate_video.return_value = mocked_operation
 
-        CloudVideoIntelligenceDetectVideoExplicitContentOperator(
-            input_uri=INPUT_URI,
-            task_id="id",
-            gcp_conn_id=GCP_CONN_ID,
-            impersonation_chain=IMPERSONATION_CHAIN,
-        ).execute(context={"task_instance": mock.Mock()})
+        with pytest.warns(
+            AirflowProviderDeprecationWarning,
+            match=r"June 30, 2027.*GenAIGenerateContentOperator",
+        ):
+            operator = CloudVideoIntelligenceDetectVideoExplicitContentOperator(
+                input_uri=INPUT_URI,
+                task_id="id",
+                gcp_conn_id=GCP_CONN_ID,
+                impersonation_chain=IMPERSONATION_CHAIN,
+            )
+        operator.execute(context={"task_instance": mock.Mock()})
 
         mock_hook.assert_called_once_with(
             gcp_conn_id=GCP_CONN_ID,
@@ -98,12 +110,17 @@ class TestCloudVideoIntelligenceOperators:
         mocked_operation.result = mock.Mock(return_value=AnnotateVideoResponse(annotation_results=[]))
         mock_hook.return_value.annotate_video.return_value = mocked_operation
 
-        CloudVideoIntelligenceDetectVideoShotsOperator(
-            input_uri=INPUT_URI,
-            task_id="id",
-            gcp_conn_id=GCP_CONN_ID,
-            impersonation_chain=IMPERSONATION_CHAIN,
-        ).execute(context={"task_instance": mock.Mock()})
+        with pytest.warns(
+            AirflowProviderDeprecationWarning,
+            match=r"June 30, 2027.*GenAIGenerateContentOperator",
+        ):
+            operator = CloudVideoIntelligenceDetectVideoShotsOperator(
+                input_uri=INPUT_URI,
+                task_id="id",
+                gcp_conn_id=GCP_CONN_ID,
+                impersonation_chain=IMPERSONATION_CHAIN,
+            )
+        operator.execute(context={"task_instance": mock.Mock()})
 
         mock_hook.assert_called_once_with(
             gcp_conn_id=GCP_CONN_ID,

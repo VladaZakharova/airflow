@@ -19,9 +19,11 @@ from __future__ import annotations
 
 from unittest import mock
 
+import pytest
 from google.api_core.gapic_v1.method import DEFAULT
 from google.cloud.videointelligence_v1 import Feature
 
+from airflow.exceptions import AirflowProviderDeprecationWarning
 from airflow.providers.google.cloud.hooks.video_intelligence import CloudVideoIntelligenceHook
 from airflow.providers.google.common.consts import CLIENT_INFO
 
@@ -37,9 +39,15 @@ ANNOTATE_VIDEO_RESPONSE = {"test": "test"}
 
 class TestCloudVideoIntelligenceHook:
     def setup_method(self):
-        with mock.patch(
-            "airflow.providers.google.cloud.hooks.video_intelligence.CloudVideoIntelligenceHook.__init__",
-            new=mock_base_gcp_hook_default_project_id,
+        with (
+            pytest.warns(
+                AirflowProviderDeprecationWarning,
+                match=r"June 30, 2027.*GenAIGenerativeModelHook",
+            ),
+            mock.patch(
+                "airflow.providers.google.cloud.hooks.video_intelligence.CloudVideoIntelligenceHook.__init__",
+                new=mock_base_gcp_hook_default_project_id,
+            ),
         ):
             self.hook = CloudVideoIntelligenceHook(gcp_conn_id="test")
 

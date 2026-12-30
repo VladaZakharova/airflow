@@ -67,6 +67,8 @@ DEPRECATED_MODULES = [
     "airflow.providers.yandex.operators.yandexcloud_dataproc",
     "airflow.providers.google.cloud.hooks.stackdriver",
     "airflow.providers.google.cloud.operators.stackdriver",
+    "airflow.providers.google.cloud.hooks.video_intelligence",
+    "airflow.providers.google.cloud.operators.video_intelligence",
 ]
 
 KNOWN_DEPRECATED_CLASSES = [

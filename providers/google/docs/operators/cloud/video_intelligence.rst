@@ -18,6 +18,16 @@
 Google Cloud Video Intelligence Operators
 =========================================
 
+.. _video-intelligence-deprecation-warning:
+
+.. warning::
+    The Google Cloud Video Intelligence API is deprecated since September 14, 2026 and will be shut down on
+    September 14, 2027. The Cloud Video Intelligence operators and hook are deprecated and will be removed
+    after June 30, 2027. Google recommends migrating to the
+    `Gemini family of models <https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models>`__
+    using :doc:`/operators/cloud/gen_ai` (for example,
+    :class:`~airflow.providers.google.cloud.operators.gen_ai.GenAIGenerateContentOperator`).
+
 Prerequisite Tasks
 ------------------
 
@@ -28,34 +38,15 @@ Prerequisite Tasks
 CloudVideoIntelligenceDetectVideoLabelsOperator
 -----------------------------------------------
 
+.. warning::
+    This operator is deprecated and will be removed after June 30, 2027. Please use
+    :class:`~airflow.providers.google.cloud.operators.gen_ai.GenAIGenerateContentOperator` instead.
+    For more information, see the :ref:`deprecation notice <video-intelligence-deprecation-warning>`.
+
 Performs video annotation, annotating video labels.
 
 For parameter definition, take a look at
 :class:`~airflow.providers.google.cloud.operators.video_intelligence.CloudVideoIntelligenceDetectVideoLabelsOperator`
-
-Using the operator
-""""""""""""""""""
-
-Input uri is an uri to a file in Google Cloud Storage
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :start-after: [START howto_operator_video_intelligence_other_args]
-      :end-before: [END howto_operator_video_intelligence_other_args]
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :dedent: 4
-      :start-after: [START howto_operator_video_intelligence_detect_labels]
-      :end-before: [END howto_operator_video_intelligence_detect_labels]
-
-You can use the annotation output via Xcom:
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :dedent: 4
-      :start-after: [START howto_operator_video_intelligence_detect_labels_result]
-      :end-before: [END howto_operator_video_intelligence_detect_labels_result]
 
 Templating
 """"""""""
@@ -66,48 +57,25 @@ Templating
     :start-after: [START gcp_video_intelligence_detect_labels_template_fields]
     :end-before: [END gcp_video_intelligence_detect_labels_template_fields]
 
-.. _howto/operator:CloudVideoIntelligenceDetectVideoExplicitContentOperator:
-
 More information
 """"""""""""""""
 
 Note: The duration of video annotation operation is equal or longer than the annotation video itself.
 
+.. _howto/operator:CloudVideoIntelligenceDetectVideoExplicitContentOperator:
 
 CloudVideoIntelligenceDetectVideoExplicitContentOperator
 --------------------------------------------------------
+
+.. warning::
+    This operator is deprecated and will be removed after June 30, 2027. Please use
+    :class:`~airflow.providers.google.cloud.operators.gen_ai.GenAIGenerateContentOperator` instead.
+    For more information, see the :ref:`deprecation notice <video-intelligence-deprecation-warning>`.
 
 Performs video annotation, annotating explicit content.
 
 For parameter definition, take a look at
 :class:`~airflow.providers.google.cloud.operators.video_intelligence.CloudVideoIntelligenceDetectVideoExplicitContentOperator`
-
-Arguments
-"""""""""
-
-Input uri is an uri to a file in Google Cloud Storage
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :start-after: [START howto_operator_video_intelligence_other_args]
-      :end-before: [END howto_operator_video_intelligence_other_args]
-
-Using the operator
-""""""""""""""""""
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :dedent: 4
-      :start-after: [START howto_operator_video_intelligence_detect_explicit_content]
-      :end-before: [END howto_operator_video_intelligence_detect_explicit_content]
-
-You can use the annotation output via Xcom:
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :dedent: 4
-      :start-after: [START howto_operator_video_intelligence_detect_explicit_content_result]
-      :end-before: [END howto_operator_video_intelligence_detect_explicit_content_result]
 
 Templating
 """"""""""
@@ -118,48 +86,25 @@ Templating
     :start-after: [START gcp_video_intelligence_detect_explicit_content_template_fields]
     :end-before: [END gcp_video_intelligence_detect_explicit_content_template_fields]
 
-.. _howto/operator:CloudVideoIntelligenceDetectVideoShotsOperator:
-
 More information
 """"""""""""""""
 
 Note: The duration of video annotation operation is equal or longer than the annotation video itself.
 
+.. _howto/operator:CloudVideoIntelligenceDetectVideoShotsOperator:
 
 CloudVideoIntelligenceDetectVideoShotsOperator
 ----------------------------------------------
 
-Performs video annotation, annotating explicit content.
+.. warning::
+    This operator is deprecated and will be removed after June 30, 2027. Please use
+    :class:`~airflow.providers.google.cloud.operators.gen_ai.GenAIGenerateContentOperator` instead.
+    For more information, see the :ref:`deprecation notice <video-intelligence-deprecation-warning>`.
+
+Performs video annotation, annotating video shots.
 
 For parameter definition, take a look at
 :class:`~airflow.providers.google.cloud.operators.video_intelligence.CloudVideoIntelligenceDetectVideoShotsOperator`
-
-Arguments
-"""""""""
-
-Input uri is an uri to a file in Google Cloud Storage
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :start-after: [START howto_operator_video_intelligence_other_args]
-      :end-before: [END howto_operator_video_intelligence_other_args]
-
-Using the operator
-""""""""""""""""""
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :dedent: 4
-      :start-after: [START howto_operator_video_intelligence_detect_video_shots]
-      :end-before: [END howto_operator_video_intelligence_detect_video_shots]
-
-You can use the annotation output via Xcom:
-
-.. exampleinclude:: /../../google/tests/system/google/cloud/video_intelligence/example_video_intelligence.py
-      :language: python
-      :dedent: 4
-      :start-after: [START howto_operator_video_intelligence_detect_video_shots_result]
-      :end-before: [END howto_operator_video_intelligence_detect_video_shots_result]
 
 Templating
 """"""""""
@@ -182,3 +127,4 @@ For further information, look at:
 
 * `Client Library Documentation <https://cloud.google.com/python/docs/reference/videointelligence/latest>`__
 * `Product Documentation <https://cloud.google.com/video-intelligence/docs/>`__
+* `Video Intelligence API Deprecations <https://cloud.google.com/video-intelligence/docs/deprecations>`__
