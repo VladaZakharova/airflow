@@ -26,8 +26,10 @@ from google.api_core.gapic_v1.method import DEFAULT, _MethodDefault
 from google.cloud.videointelligence_v1 import Feature, VideoContext
 from google.protobuf.json_format import MessageToDict
 
+from airflow.exceptions import AirflowProviderDeprecationWarning
 from airflow.providers.google.cloud.hooks.video_intelligence import CloudVideoIntelligenceHook
 from airflow.providers.google.cloud.operators.cloud_base import GoogleCloudBaseOperator
+from airflow.providers.google.common.deprecated import deprecated
 
 if TYPE_CHECKING:
     from google.api_core.retry import Retry
@@ -35,6 +37,14 @@ if TYPE_CHECKING:
     from airflow.providers.common.compat.sdk import Context
 
 
+@deprecated(
+    planned_removal_date="June 30, 2027",
+    use_instead="airflow.providers.google.cloud.operators.gen_ai.GenAIGenerateContentOperator",
+    reason="The Google Cloud Video Intelligence API is deprecated since September 14, 2026 "
+    "and will be shut down on September 14, 2027. "
+    "Google recommends migrating to the Gemini family of models.",
+    category=AirflowProviderDeprecationWarning,
+)
 class CloudVideoIntelligenceDetectVideoLabelsOperator(GoogleCloudBaseOperator):
     """
     Performs video annotation, annotating video labels.
@@ -125,6 +135,14 @@ class CloudVideoIntelligenceDetectVideoLabelsOperator(GoogleCloudBaseOperator):
         return result
 
 
+@deprecated(
+    planned_removal_date="June 30, 2027",
+    use_instead="airflow.providers.google.cloud.operators.gen_ai.GenAIGenerateContentOperator",
+    reason="The Google Cloud Video Intelligence API is deprecated since September 14, 2026 "
+    "and will be shut down on September 14, 2027. "
+    "Google recommends migrating to the Gemini family of models.",
+    category=AirflowProviderDeprecationWarning,
+)
 class CloudVideoIntelligenceDetectVideoExplicitContentOperator(GoogleCloudBaseOperator):
     """
     Performs video annotation, annotating explicit content.
@@ -215,6 +233,14 @@ class CloudVideoIntelligenceDetectVideoExplicitContentOperator(GoogleCloudBaseOp
         return result
 
 
+@deprecated(
+    planned_removal_date="June 30, 2027",
+    use_instead="airflow.providers.google.cloud.operators.gen_ai.GenAIGenerateContentOperator",
+    reason="The Google Cloud Video Intelligence API is deprecated since September 14, 2026 "
+    "and will be shut down on September 14, 2027. "
+    "Google recommends migrating to the Gemini family of models.",
+    category=AirflowProviderDeprecationWarning,
+)
 class CloudVideoIntelligenceDetectVideoShotsOperator(GoogleCloudBaseOperator):
     """
     Performs video annotation, annotating video shots.

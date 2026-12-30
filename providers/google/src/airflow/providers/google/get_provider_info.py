@@ -620,10 +620,6 @@ def get_provider_info():
                 ],
             },
             {
-                "integration-name": "Google Cloud Video Intelligence",
-                "python-modules": ["airflow.providers.google.cloud.operators.video_intelligence"],
-            },
-            {
                 "integration-name": "Google Cloud Vision",
                 "python-modules": ["airflow.providers.google.cloud.operators.vision"],
             },
@@ -981,10 +977,6 @@ def get_provider_info():
             {
                 "integration-name": "Google Cloud Translation",
                 "python-modules": ["airflow.providers.google.cloud.hooks.translate"],
-            },
-            {
-                "integration-name": "Google Cloud Video Intelligence",
-                "python-modules": ["airflow.providers.google.cloud.hooks.video_intelligence"],
             },
             {
                 "integration-name": "Google Cloud Vision",

@@ -410,6 +410,9 @@ class TestGoogleProviderProjectStructure(ExampleCoverageTest, AssetsCoverageTest
         "airflow.providers.google.cloud.operators.stackdriver.StackdriverDisableNotificationChannelsOperator",
         "airflow.providers.google.cloud.operators.stackdriver.StackdriverUpsertNotificationChannelOperator",
         "airflow.providers.google.cloud.operators.stackdriver.StackdriverDeleteNotificationChannelOperator",
+        "airflow.providers.google.cloud.operators.video_intelligence.CloudVideoIntelligenceDetectVideoLabelsOperator",
+        "airflow.providers.google.cloud.operators.video_intelligence.CloudVideoIntelligenceDetectVideoExplicitContentOperator",
+        "airflow.providers.google.cloud.operators.video_intelligence.CloudVideoIntelligenceDetectVideoShotsOperator",
     }
 
     BASE_CLASSES = {

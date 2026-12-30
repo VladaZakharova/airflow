@@ -29,7 +29,9 @@ from google.cloud.videointelligence_v1 import (
     VideoIntelligenceServiceClient,
 )
 
+from airflow.exceptions import AirflowProviderDeprecationWarning
 from airflow.providers.google.common.consts import CLIENT_INFO
+from airflow.providers.google.common.deprecated import deprecated
 from airflow.providers.google.common.hooks.base_google import GoogleBaseHook
 
 if TYPE_CHECKING:
@@ -37,6 +39,14 @@ if TYPE_CHECKING:
     from google.api_core.retry import Retry
 
 
+@deprecated(
+    planned_removal_date="June 30, 2027",
+    use_instead="airflow.providers.google.cloud.hooks.gen_ai.GenAIGenerativeModelHook",
+    reason="The Google Cloud Video Intelligence API is deprecated since September 14, 2026 "
+    "and will be shut down on September 14, 2027. "
+    "Google recommends migrating to the Gemini family of models.",
+    category=AirflowProviderDeprecationWarning,
+)
 class CloudVideoIntelligenceHook(GoogleBaseHook):
     """
     Hook for Google Cloud Video Intelligence APIs.
